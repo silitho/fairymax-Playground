@@ -2,7 +2,7 @@
 
 This repository is a fork of [fairy-stockfish/fairyground](https://github.com/fairy-stockfish/fairyground). It is not the official Fairy-Stockfish playground; all credit for fairyground goes to its authors.
 
-This fork is deployed at [fairymax-playground.silitho-danuur.workers.dev](https://fairymax-playground.silitho-danuur.workers.dev).
+This fork is deployed at [fairymax-playground.silitho.workers.dev](https://fairymax-playground.silitho.workers.dev).
 
 ## What this fork adds
 
