@@ -4694,7 +4694,7 @@
           movetime: 2,
         };
         const game_black = {
-          player: "fsf",
+          player: fgm.selected() == "fairymax" ? "fmax" : "fsf",
           mode: "movetime",
           depth: 8,
           nodes: 4,
@@ -5994,13 +5994,16 @@
           mode == "hourglass" ||
           mode == "byoyomi";
         const isEngineSide = (game) =>
-          game.player == "fsf" || game.player == "ext";
+          game.player == "fsf" || game.player == "fmax" || game.player == "ext";
         const playerName = (game, fallback) => {
           if (app_mode != "play") {
             return fallback;
           }
           if (game.player == "fsf") {
-            return fgm.engineName();
+            return "Fairy-Stockfish";
+          }
+          if (game.player == "fmax") {
+            return fgm.supported() ? "Fairy-Max" : "Fairy-Stockfish";
           }
           if (game.player == "ext") {
             return "External engine";
@@ -6021,6 +6024,14 @@
         // the game is over). Engine matches manage the players on their own
         // and are left alone.
         const applyPlayerSettings = () => {
+          // Which in browser engine moves for which color.
+          const inbrowser = (game) =>
+            game.player == "fsf" || game.player == "fmax" ? game.player : null;
+          fgm.setSides(
+            app_mode == "play"
+              ? { white: inbrowser(game_white), black: inbrowser(game_black) }
+              : null,
+          );
           if (engine_match_mode || during_engine_match) {
             return;
           }
@@ -7434,6 +7445,14 @@
                     onchange: (e) => {
                       setAnalysisMode(false);
                       fgm.select(e.target.value);
+                      // New games start with the engine chosen here.
+                      const player =
+                        e.target.value == "fairymax" ? "fmax" : "fsf";
+                      [game_white, game_black].forEach((game) => {
+                        if (game.player == "fsf" || game.player == "fmax") {
+                          game.player = player;
+                        }
+                      });
                     },
                   },
                   [
@@ -9378,7 +9397,8 @@
             "byoyomi",
           ];
           const isClockMode = (mode) => clockModes.includes(mode);
-          const isEnginePlayer = (player) => player == "fsf" || player == "ext";
+          const isEnginePlayer = (player) =>
+            player == "fsf" || player == "fmax" || player == "ext";
           const externalAvailable = fge.WebSocketStatus == "CONNECTED";
           const sideSetup = (side, label, game, tc) => {
             const engine = isEnginePlayer(game.player);
@@ -9562,7 +9582,18 @@
                       m(
                         "option",
                         { value: "fsf", selected: game.player == "fsf" },
-                        fgm.engineName(),
+                        "Fairy-Stockfish",
+                      ),
+                      m(
+                        "option",
+                        {
+                          value: "fmax",
+                          selected: game.player == "fmax",
+                          disabled: !fgm.supported(),
+                        },
+                        fgm.supported()
+                          ? "Fairy-Max"
+                          : "Fairy-Max (chess and Capablanca only)",
                       ),
                       m(
                         "option",
@@ -9688,7 +9719,7 @@
                 tc_black,
               ),
               m("div.hr"),
-              anyFsf && !fgm.active()
+              anyFsf
                 ? m("div.sliders.timecontrol", [
                     sliderRow(
                       "Fairy-Stockfish Skill level",

@@ -6,7 +6,7 @@ This fork is deployed at [fairymax-playground.silitho.workers.dev](https://fairy
 
 ## What this fork adds
 
-- **Fairy-Max as a second in-browser engine.** [Fairy-Max](https://github.com/silitho/fairymax) 5.0b-2 by H.G. Muller, compiled to WebAssembly. Select it in the **Engine** tab; it works for analysis and games. It plays standard chess and Capablanca chess. For other variants and Fischer random, Fairy-Stockfish is used.
+- **Fairy-Max as a second in-browser engine.** [Fairy-Max](https://github.com/silitho/fairymax) 5.0b-2 by H.G. Muller, compiled to WebAssembly. Select it in the **Engine** tab for analysis, or choose it per color in the **New game** dialog, for example for an engine match between Fairy-Max and Fairy-Stockfish. It plays standard chess and Capablanca chess. For other variants and Fischer random, Fairy-Stockfish is used.
 - Limits of Fairy-Max compared to Fairy-Stockfish: one analysis line, no skill level, threads or hash settings, and it always promotes to a queen.
 - A link to the Fairy-Max source code on the **Resources** page.
 - The GitHub buttons point to this repository.

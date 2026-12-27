@@ -5,7 +5,8 @@ compiled to WebAssembly as a second in-browser engine next to Fairy-Stockfish.
 `fairymax.c` and `fmax.ini` are unchanged copies; see `copyright` (public domain,
 later changes CC0) and `licenses.txt` (runtime code in the build).
 
-Select it in the Engine tab. It plays standard chess and Capablanca chess; for
+Select it in the Engine tab for analysis; in the
+"New game" dialog each color has its own engine choice. It plays standard chess and Capablanca chess; for
 every other variant and for Fischer random Fairy-Stockfish is used.
 
 `src/js/FairyMaxFeature.js` translates the UCI commands of the page into the

@@ -118,7 +118,7 @@ function GetCurrentGameInformation(FFishJSLibrary) {
     if (fge.first_engine) {
       whitename = fge.first_engine.Name;
     } else {
-      whitename = "In browser Fairy-Stockfish";
+      whitename = `In browser ${window.fairyground.FairyMaxFeature.engineName("white")}`;
     }
   } else {
     whitename = "Human Player";
@@ -127,7 +127,7 @@ function GetCurrentGameInformation(FFishJSLibrary) {
     if (fge.second_engine) {
       blackname = fge.second_engine.Name;
     } else {
-      blackname = "In browser Fairy-Stockfish";
+      blackname = `In browser ${window.fairyground.FairyMaxFeature.engineName("black")}`;
     }
   } else {
     blackname = "Human Player";

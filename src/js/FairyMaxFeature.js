@@ -28,9 +28,34 @@
   let search = null;
   let generation = 0;
   let router = null;
+  // Engine of each player while a game runs: {white, black}, each "fsf" or
+  // "fmax" (null for no engine). null outside of games.
+  let sides = null;
 
   const supported = () => !chess960 && variant in VARIANTS;
   const active = () => selected == "fairymax" && supported();
+  // The engine chosen for a color in the running game, else the one selected
+  // for the engine tab.
+  const wanted = (color) =>
+    sides && color && sides[color]
+      ? sides[color]
+      : selected == "fairymax"
+        ? "fmax"
+        : "fsf";
+
+  function colorToMove() {
+    const board = newBoard();
+    const color = board.turn() ? "white" : "black";
+    board.delete();
+    return color;
+  }
+
+  function usesFairyMax() {
+    if (!supported() || !window.ffishlib) {
+      return false;
+    }
+    return wanted(sides ? colorToMove() : null) == "fmax";
+  }
 
   function newBoard() {
     const ffish = window.ffishlib;
@@ -265,7 +290,7 @@
       postMessage(command) {
         track(command);
         if (/^go\b/.test(command)) {
-          if (active() && window.ffishlib) {
+          if (usesFairyMax()) {
             start(command);
             return;
           }
@@ -285,7 +310,11 @@
     supported,
     active,
     selected: () => selected,
-    engineName: () => (active() ? "Fairy-Max" : "Fairy-Stockfish"),
+    engineName: (color) =>
+      supported() && wanted(color) == "fmax" ? "Fairy-Max" : "Fairy-Stockfish",
+    setSides(value) {
+      sides = value;
+    },
     select(engine) {
       if (router) {
         router.postMessage("stop");
