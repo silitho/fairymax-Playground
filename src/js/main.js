@@ -3895,6 +3895,7 @@ new Module().then((loadedModule) => {
   ffish = loadedModule;
   console.log("ffish.js initialized!");
   window.ffishlib = loadedModule; //Used in dev tools for debugging purposes and transfer to <script>
+  ffish.loadVariantConfig(window.fairyground.FairyMaxVariants.ini);
   // Variants saved in the variant editor. The UI loads them into the engine.
   const savedvariants = myvariants.loadLibrary();
   if (savedvariants.length > 0) {

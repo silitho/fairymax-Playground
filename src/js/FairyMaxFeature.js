@@ -7,10 +7,7 @@
  */
 (function () {
   const STORAGE_KEY = "InBrowserEngine";
-  const VARIANTS = {
-    chess: { name: "normal", pawn: 74 },
-    capablanca: { name: "capablanca", pawn: 100 },
-  };
+  const VARIANTS = window.fairyground.FairyMaxVariants.variants;
 
   let selected = "fsf";
   try {
@@ -28,6 +25,7 @@
   let search = null;
   let generation = 0;
   let router = null;
+  let backend = null; // Fairy-Stockfish
   // Engine of each player while a game runs: {white, black}, each "fsf" or
   // "fmax" (null for no engine). null outside of games.
   let sides = null;
@@ -68,11 +66,51 @@
     return board;
   }
 
+  const startPlacement = () =>
+    window.ffishlib.startingFen(variant).split(" ")[0].split("[")[0];
+  const boardHeight = () => startPlacement().split("/").length;
+
+  // Fairy-Max counts the ranks of boards with 10 ranks from 0.
+  const rankOffset = () => (boardHeight() == 10 ? 1 : 0);
+
+  const MOVE = /^([a-z])(\d+)([a-z])(\d+)(.*)$/;
+
+  // Converts a move between the page (UCI) and Fairy-Max. The suffix is the
+  // promotion or gating piece.
+  function toFairyMax(move) {
+    const [, f1, r1, f2, r2, suffix] = MOVE.exec(move);
+    const letters = VARIANTS[variant].letters || {};
+    const offset = rankOffset();
+    return (
+      f1 + (r1 - offset) + f2 + (r2 - offset) + (letters[suffix] || suffix)
+    );
+  }
+
+  function fromFairyMax(move) {
+    const match = MOVE.exec(move);
+    if (!match) {
+      return move;
+    }
+    const [, f1, r1, f2, r2, suffix] = match;
+    const letters = Object.entries(VARIANTS[variant].letters || {});
+    const own = letters.find(([, other]) => other == suffix);
+    const offset = rankOffset();
+    return (
+      f1 +
+      (Number(r1) + offset) +
+      f2 +
+      (Number(r2) + offset) +
+      (own ? own[0] : suffix)
+    );
+  }
+
   // WinBoard commands that set up the current position.
   function setupCommands() {
-    const commands = ["new", "variant " + VARIANTS[variant].name, "force"];
-    if (fen && fen != window.ffishlib.startingFen(variant)) {
-      const [placement, turn] = fen.split(" ");
+    const { name, edit, letters = {} } = VARIANTS[variant];
+    const commands = ["new", "variant " + name, "force"];
+    const startFen = window.ffishlib.startingFen(variant);
+    if (edit || (fen && fen != startFen)) {
+      const [placement, turn] = (fen || startFen).split(" ");
       const pieces = { white: [], black: [] };
       const ranks = placement.split("[")[0].split("/");
       ranks.forEach((row, index) => {
@@ -83,10 +121,11 @@
             continue;
           }
           const color = token == token.toUpperCase() ? "white" : "black";
+          const letter = token.toLowerCase();
           pieces[color].push(
-            token.toUpperCase() +
+            (letters[letter] || letter).toUpperCase() +
               String.fromCharCode(97 + file) +
-              (ranks.length - index),
+              (ranks.length - index - rankOffset()),
           );
           file++;
         }
@@ -96,17 +135,30 @@
         commands.push("black", "force");
       }
     }
-    return commands.concat(moves);
+    return commands.concat(moves.map(toFairyMax));
   }
 
-  // Completes a move of the principal variation (it lacks the promotion piece)
-  // and returns null if the move is not legal.
-  function legalMove(board, move) {
+  // Translates a move of Fairy-Max, completes a move of the principal
+  // variation (it lacks the promotion piece) and returns null if the move is
+  // not legal.
+  function legalMove(board, fairyMaxMove) {
+    const move = fromFairyMax(fairyMaxMove);
     const legal = board.legalMoves().split(" ");
     if (legal.includes(move)) {
       return move;
     }
-    return legal.includes(move + "q") ? move + "q" : null;
+    const match = MOVE.exec(move);
+    if (!match) {
+      return null;
+    }
+    const base = move.slice(0, move.length - match[5].length);
+    if (legal.includes(base + "q")) {
+      return base + "q";
+    }
+    return (
+      legal.find((m) => m.startsWith(base) && m.length == base.length + 1) ||
+      null
+    );
   }
 
   function parseLimits(command) {
@@ -149,6 +201,7 @@
       .join("\n");
     const current = {
       id: ++generation,
+      command,
       worker: new Worker("./lib/fairymax.worker.js"),
       board: newBoard(),
       best: null,
@@ -184,9 +237,13 @@
   }
 
   function readLine(current, line, limits) {
+    if (/^(Illegal move|Error)/.test(line)) {
+      fallBack(current);
+      return;
+    }
     const played = /^move (\S+)/.exec(line);
     if (played) {
-      finish(current, legalMove(current.board, played[1]));
+      finish(current, legalMove(current.board, played[1]) || current.best);
       return;
     }
     const info = /^\s*(\d+)\s+(-?\d+)\s+(\d+)\s+(\d+)\s+(.*)$/.exec(line);
@@ -211,7 +268,8 @@
     router.emit(
       `info depth ${depth} seldepth ${depth} score ${evaluation}` +
         ` nodes ${nodes} nps ${Math.round((nodes * 1000) / time)}` +
-        ` time ${time} pv ${[first, ...line_moves.slice(1)].join(" ")}`,
+        ` time ${time}` +
+        ` pv ${[first, ...line_moves.slice(1).map(fromFairyMax)].join(" ")}`,
     );
     if (current.expired || (limits.nodes && Number(nodes) >= limits.nodes)) {
       finish(current, current.best);
@@ -235,8 +293,22 @@
     if (current != search) {
       return;
     }
+    if (!move && current.board.legalMoves()) {
+      fallBack(current);
+      return;
+    }
     close(current);
     router.emit("bestmove " + (move || "(none)"));
+  }
+
+  // Fairy-Max differs from the page's rules in a few rare positions. If it has
+  // no legal move there, Fairy-Stockfish takes over this search.
+  function fallBack(current) {
+    close(current);
+    router.emit(
+      "info string Fairy-Max cannot play this position, using Fairy-Stockfish",
+    );
+    backend.postMessage(current.command);
   }
 
   // "stop" answers with the best move so far, like a UCI engine. The answer is
@@ -272,6 +344,7 @@
 
   function wrap(stockfish) {
     const listeners = new Set();
+    backend = stockfish;
     router = {
       get FS() {
         return stockfish.FS;

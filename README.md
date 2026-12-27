@@ -6,10 +6,38 @@ This fork is deployed at [fairymax-playground.silitho.workers.dev](https://fairy
 
 ## What this fork adds
 
-- **Fairy-Max as a second in-browser engine.** [Fairy-Max](https://github.com/silitho/fairymax) 5.0b-2 by H.G. Muller, compiled to WebAssembly. Select it in the **Engine** tab for analysis, or choose it per color in the **New game** dialog, for example for an engine match between Fairy-Max and Fairy-Stockfish. It plays standard chess and Capablanca chess. For other variants and Fischer random, Fairy-Stockfish is used.
-- Limits of Fairy-Max compared to Fairy-Stockfish: one analysis line, no skill level, threads or hash settings, and it always promotes to a queen.
+- **Fairy-Max as a second in-browser engine.** [Fairy-Max](https://github.com/silitho/fairymax) 5.0b-2 by H.G. Muller, compiled to WebAssembly. Select it in the **Engine** tab for analysis, or choose it per color in the **New game** dialog, for example for an engine match between Fairy-Max and Fairy-Stockfish. It plays 34 variants, listed below.
+- **More variants in the picker.** 17 variants of Fairy-Max that Fairy-Stockfish does not have built in are added as definitions, in the category **Fairy-Max**. Fairy-Stockfish plays them too.
+- Limits of Fairy-Max compared to Fairy-Stockfish: one analysis line, no skill level, threads or hash settings, and it always promotes to the same piece itself (in chess: a queen).
 - A link to the Fairy-Max source code on the **Resources** page.
 - The GitHub buttons point to this repository.
+
+## Variants Fairy-Max plays
+
+The names are those of the variant picker.
+
+- **Built into Fairy-Stockfish:** chess, nocastle, shatranj, asean, makruk, cambodian, ai-wok, courier, knightmate, berolina, kingofthehill, losalamos, capablanca, gothic, janus, seirawan, spartan.
+- **Added by this fork:** Great Shatranj, Charge of the Light Brigade, Roman Chess, Capablanca Chess 10x10, Mexican Chess, and Chess with Different Armies in all 12 pairings of FIDE, Clobberers, Nutters and Rookies.
+
+Not supported:
+
+| Variant in Fairy-Max | Why |
+| --- | --- |
+| grande-acedrex | 12x12 board and bent sliders, beyond Fairy-Stockfish |
+| falcon | the Falcon may take any of three paths, which the variant definitions cannot express |
+| cylinder | the left and right board edges are connected |
+| bifurcator | sliders split at the first own piece |
+| ciccolini | needs a dabbaba rider, which this Fairy-Stockfish build does not move correctly |
+| team-mate | has pieces the variant definitions cannot express |
+| almost-wildebeest | 11x10 board with castling over two to four squares |
+| super | the extra pieces are not in the start position of Fairy-Max, so it would be plain chess |
+
+Fischer random is always played by Fairy-Stockfish.
+
+The rules of the page decide which moves are legal. Differences to Fairy-Max:
+
+- In the Different Armies pairings with the Clobberers, the Clobberers cannot castle long, because Fairy-Stockfish cannot give the two sides different castling squares.
+- In a few rare positions Fairy-Max judges a move differently. If it has no legal move to play, Fairy-Stockfish moves instead and the engine output says so.
 
 Details on the engine and how to rebuild it: [fairymax/README.md](fairymax/README.md).
 

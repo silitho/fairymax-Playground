@@ -99,6 +99,7 @@
     <script src="./lib/mithril.min.js"></script>
     <script src="./lib/BinaryEngineFeature.js"></script>
     <script src="./lib/SavedGamesParsingFeature.js"></script>
+    <script src="./lib/FairyMaxVariantsFeature.js"></script>
     <script src="./lib/FairyMaxFeature.js"></script>
     <script>
       //For quick access (Shortening the name)
@@ -4844,7 +4845,12 @@
           myVariantsApi() ? myVariantsApi().loadLibrary() : [];
         const isMyVariant = (id) => myVariants().some((e) => e.name == id);
         // Shows a variant of the editor in the variant picker.
-        const registerEditorVariant = (id, name, description) => {
+        const registerEditorVariant = (
+          id,
+          name,
+          description,
+          type = MY_VARIANTS_TYPE,
+        ) => {
           const index = variantsettings[0].indexOf(id);
           if (index >= 0) {
             variantsettings[2][index] = name;
@@ -4852,15 +4858,33 @@
             return;
           }
           variantsettings[0].push(id);
-          variantsettings[1].push(MY_VARIANTS_TYPE);
+          variantsettings[1].push(type);
           variantsettings[2].push(name);
           variantsettings[3].push(description);
           variantsettings[4].push("");
         };
 
+        // Loads the variants that come with Fairy-Max into the engine.
+        // ffish.js loads them in main.js.
+        const loadFairyMaxVariantsIntoEngine = () => {
+          const { custom, ini } = window.fairyground.FairyMaxVariants;
+          const filename = "/fairyground-fairymax-variants.ini";
+          stockfish.FS.writeFile(filename, ini);
+          stockfish.postMessage(`load ${filename}`);
+          custom.forEach((variant) =>
+            registerEditorVariant(
+              variant.id,
+              variant.title,
+              variant.description,
+              "Fairy-Max",
+            ),
+          );
+        };
+
         // Loads the saved variants into the engine. ffish.js loads them in
         // main.js.
         const loadMyVariantsIntoEngine = () => {
+          loadFairyMaxVariantsIntoEngine();
           const entries = myVariants();
           if (entries.length == 0) {
             return;
@@ -7474,7 +7498,7 @@
                 fgm.selected() == "fairymax" && !fgm.supported()
                   ? m(
                       "p",
-                      "Fairy-Max only plays chess and Capablanca chess. Fairy-Stockfish is used for this variant.",
+                      "Fairy-Max does not play this variant. Fairy-Stockfish is used for it.",
                     )
                   : null,
                 fgm.active()
@@ -9593,7 +9617,7 @@
                         },
                         fgm.supported()
                           ? "Fairy-Max"
-                          : "Fairy-Max (chess and Capablanca only)",
+                          : "Fairy-Max (not for this variant)",
                       ),
                       m(
                         "option",
