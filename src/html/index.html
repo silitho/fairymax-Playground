@@ -99,9 +99,11 @@
     <script src="./lib/mithril.min.js"></script>
     <script src="./lib/BinaryEngineFeature.js"></script>
     <script src="./lib/SavedGamesParsingFeature.js"></script>
+    <script src="./lib/FairyMaxFeature.js"></script>
     <script>
       //For quick access (Shortening the name)
       var fge = window.fairyground.BinaryEngineFeature;
+      var fgm = window.fairyground.FairyMaxFeature;
       var fgs = window.fairyground.SavedGamesParsingFeature;
       let themes = [[], [], []];
       let themenames = [[], []];
@@ -4378,8 +4380,8 @@
           loadStockfish({ wasmBinary: data })
             .then(
               (_stockfish) => {
-                stockfish = _stockfish;
-                window.stockfish = _stockfish;
+                stockfish = fgm.wrap(_stockfish);
+                window.stockfish = stockfish;
                 stockfish_state = "READY";
                 stockfish.addMessageListener((line) => {
                   if (
@@ -5998,7 +6000,7 @@
             return fallback;
           }
           if (game.player == "fsf") {
-            return "Fairy-Stockfish";
+            return fgm.engineName();
           }
           if (game.player == "ext") {
             return "External engine";
@@ -7424,8 +7426,48 @@
             },
             [
               m("div.subsection", [
+                m("div.secthead", [m("span.sect", "In-browser engine")]),
+                m(
+                  "select#dropdown-inbrowserengine",
+                  {
+                    title: "The engine that runs in your browser.",
+                    onchange: (e) => {
+                      setAnalysisMode(false);
+                      fgm.select(e.target.value);
+                    },
+                  },
+                  [
+                    m(
+                      "option",
+                      { value: "fsf", selected: fgm.selected() == "fsf" },
+                      "Fairy-Stockfish",
+                    ),
+                    m(
+                      "option",
+                      {
+                        value: "fairymax",
+                        selected: fgm.selected() == "fairymax",
+                      },
+                      "Fairy-Max",
+                    ),
+                  ],
+                ),
+                fgm.selected() == "fairymax" && !fgm.supported()
+                  ? m(
+                      "p",
+                      "Fairy-Max only plays chess and Capablanca chess. Fairy-Stockfish is used for this variant.",
+                    )
+                  : null,
+                fgm.active()
+                  ? m(
+                      "p",
+                      "Fairy-Max shows one line only. Lines, Threads, Memory, NNUE and Skill level do not apply.",
+                    )
+                  : null,
+              ]),
+              m("div.subsection", [
                 m("div.secthead", [
-                  m("span.sect", "Fairy-Stockfish · analysis"),
+                  m("span.sect", `${fgm.engineName()} · analysis`),
                   m("input[type=checkbox]#analysis", {
                     hidden: true,
                     checked: analysis_mode,
@@ -9520,7 +9562,7 @@
                       m(
                         "option",
                         { value: "fsf", selected: game.player == "fsf" },
-                        "Fairy-Stockfish",
+                        fgm.engineName(),
                       ),
                       m(
                         "option",
@@ -9646,7 +9688,7 @@
                 tc_black,
               ),
               m("div.hr"),
-              anyFsf
+              anyFsf && !fgm.active()
                 ? m("div.sliders.timecontrol", [
                     sliderRow(
                       "Fairy-Stockfish Skill level",

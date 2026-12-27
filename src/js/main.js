@@ -2961,7 +2961,7 @@ function GenerateBoardImage(
     if (fge.first_engine) {
       whitename = fge.first_engine.Name;
     } else {
-      whitename = "In browser Fairy-Stockfish";
+      whitename = `In browser ${window.fairyground.FairyMaxFeature.engineName()}`;
     }
   } else {
     whitename = "Human Player";
@@ -2970,7 +2970,7 @@ function GenerateBoardImage(
     if (fge.second_engine) {
       blackname = fge.second_engine.Name;
     } else {
-      blackname = "In browser Fairy-Stockfish";
+      blackname = `In browser ${window.fairyground.FairyMaxFeature.engineName()}`;
     }
   } else {
     blackname = "Human Player";
@@ -3649,7 +3649,7 @@ function getNotation(
                 if (fge.first_engine) {
                   whitename = fge.first_engine.Name;
                 } else {
-                  whitename = "In browser Fairy-Stockfish";
+                  whitename = `In browser ${window.fairyground.FairyMaxFeature.engineName()}`;
                 }
               } else {
                 whitename = "Human Player";
@@ -3658,7 +3658,7 @@ function getNotation(
                 if (fge.second_engine) {
                   blackname = fge.second_engine.Name;
                 } else {
-                  blackname = "In browser Fairy-Stockfish";
+                  blackname = `In browser ${window.fairyground.FairyMaxFeature.engineName()}`;
                 }
               } else {
                 blackname = "Human Player";
@@ -3681,7 +3681,7 @@ function getNotation(
                 if (fge.first_engine) {
                   whitename = fge.first_engine.Name;
                 } else {
-                  whitename = "In browser Fairy-Stockfish";
+                  whitename = `In browser ${window.fairyground.FairyMaxFeature.engineName()}`;
                 }
               } else {
                 whitename = "Human Player";
@@ -3690,7 +3690,7 @@ function getNotation(
                 if (fge.second_engine) {
                   blackname = fge.second_engine.Name;
                 } else {
-                  blackname = "In browser Fairy-Stockfish";
+                  blackname = `In browser ${window.fairyground.FairyMaxFeature.engineName()}`;
                 }
               } else {
                 blackname = "Human Player";
@@ -4156,7 +4156,7 @@ new Module().then((loadedModule) => {
       if (fge.first_engine) {
         whitename = fge.first_engine.Name;
       } else {
-        whitename = "In browser Fairy-Stockfish";
+        whitename = `In browser ${window.fairyground.FairyMaxFeature.engineName()}`;
       }
     } else {
       whitename = "Human Player";
@@ -4165,7 +4165,7 @@ new Module().then((loadedModule) => {
       if (fge.second_engine) {
         blackname = fge.second_engine.Name;
       } else {
-        blackname = "In browser Fairy-Stockfish";
+        blackname = `In browser ${window.fairyground.FairyMaxFeature.engineName()}`;
       }
     } else {
       blackname = "Human Player";

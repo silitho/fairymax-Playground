@@ -24,6 +24,7 @@ public/assets/images/ui/chess/* | [Google Images](https://www.google.com/search/
 public/assets/images/ui/fsf/* | [fairy-stockfish.github.io](https://github.com/fairy-stockfish/fairy-stockfish.github.io/issues/5) | [Fabian Fichter](https://github.com/ianfab) | [CC BY-NC-SA 4.0] |
 public/assets/images/ui/landscape/* | [Alpha Coders](https://art.alphacoders.com/arts/view/43824) | (Unknown) | (Unknown) |
 public/assets/images/wallsquare/(brick\|duck).svg | [pychess-variants](https://github.com/gbtami/pychess-variants) | pychess-variants contributors (???) | [GPLv3+] |
+fairymax/* | [Fairy-Max](https://github.com/silitho/fairymax) 5.0b-2 | H.G. Muller, Robert M. Kirkpatrick | Public domain / CC0, see `fairymax/copyright` and `fairymax/licenses.txt` | `fairymax.c` and `fmax.ini` are unchanged |
 release_make/ldid/* | [Link Identity Editor Release](https://github.com/ProcursusTeam/ldid/releases) | [ProcursusTeam](https://github.com/ProcursusTeam) | [AGPLv3+] | Source code is not changed. Only used in the build process of this project. Files are not transferred to end users when accessing the webpage online or downloading the offline application.
 
 [CC BY-NC-SA 4.0]: https://creativecommons.org/licenses/by-nc-sa/4.0/
