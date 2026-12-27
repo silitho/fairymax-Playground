@@ -1,8 +1,25 @@
-﻿# fairyground
+﻿# fairyground with Fairy-Max
+
+This repository is a fork of [fairy-stockfish/fairyground](https://github.com/fairy-stockfish/fairyground). It is not the official Fairy-Stockfish playground; all credit for fairyground goes to its authors.
+
+This fork is deployed at [fairymax-playground.silitho-danuur.workers.dev](https://fairymax-playground.silitho-danuur.workers.dev).
+
+## What this fork adds
+
+- **Fairy-Max as a second in-browser engine.** [Fairy-Max](https://github.com/silitho/fairymax) 5.0b-2 by H.G. Muller, compiled to WebAssembly. Select it in the **Engine** tab; it works for analysis and games. It plays standard chess and Capablanca chess. For other variants and Fischer random, Fairy-Stockfish is used.
+- Limits of Fairy-Max compared to Fairy-Stockfish: one analysis line, no skill level, threads or hash settings, and it always promotes to a queen.
+- A link to the Fairy-Max source code on the **Resources** page.
+- The GitHub buttons point to this repository.
+
+Details on the engine and how to rebuild it: [fairymax/README.md](fairymax/README.md).
+
+The rest of this README comes from fairyground.
+
+## About fairyground
 
 This is an attempt to have a simple demo and playground for [Fairy-Stockfish](https://github.com/ianfab/Fairy-Stockfish) in the browser, using its [WebAssembly port](https://github.com/ianfab/fairy-stockfish.wasm), its [ffish.js](https://www.npmjs.com/package/ffish-es6) library, and the graphical [chessgroundx](https://github.com/gbtami/chessgroundx) library. It is based on the [demo for Fairy-Stockfish WASM](https://github.com/ianfab/fairy-stockfish-nnue-wasm-demo) and [ffish-test](https://github.com/thearst3rd/ffish-test).
 
-You can see it deployed at: [https://play.fairy-stockfish.org/](https://play.fairy-stockfish.org/)
+The original fairyground is deployed at: [https://play.fairy-stockfish.org/](https://play.fairy-stockfish.org/)
 
 The site is a progressive web app with a responsive layout for desktop and mobile: it can be installed from the browser ("Install app" / "Add to home screen") and keeps working offline once the engine and assets have been cached. The user interface is styled by `public/assets/app.css`; Most UI themes in `public/assets/theme-ui-*.css` only override its design tokens, but some UI themes contains extra styles like gradients which will have extra contents.
 
