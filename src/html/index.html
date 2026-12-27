@@ -1743,6 +1743,14 @@
         }
       }
 
+      // The category "Fairy-Max" lists every variant Fairy-Max plays, also
+      // those that have a category of their own.
+      function isOfVariantType(variant, type) {
+        return type == "Fairy-Max"
+          ? variant in window.fairyground.FairyMaxVariants.variants
+          : getVariantType(variant) == type;
+      }
+
       function getVariantType(variant) {
         if (typeof variant != "string") {
           return null;
@@ -4170,7 +4178,7 @@
           } else {
             let tmpvariants = [];
             allvariants.forEach((val) => {
-              if (getVariantType(val) == selectedtype) {
+              if (isOfVariantType(val, selectedtype)) {
                 tmpvariants.push(val);
               }
             });
@@ -10097,7 +10105,10 @@
                 if (!favorite_variants.has(id)) {
                   return;
                 }
-              } else if (variant_filter != "" && type != variant_filter) {
+              } else if (
+                variant_filter != "" &&
+                !isOfVariantType(id, variant_filter)
+              ) {
                 return;
               }
               const name = getVariantName(id, true, false) || id;

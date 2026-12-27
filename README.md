@@ -7,7 +7,7 @@ This fork is deployed at [fairymax-playground.silitho.workers.dev](https://fairy
 ## What this fork adds
 
 - **Fairy-Max as a second in-browser engine.** [Fairy-Max](https://github.com/silitho/fairymax) 5.0b-2 by H.G. Muller, compiled to WebAssembly. Select it in the **Engine** tab for analysis, or choose it per color in the **New game** dialog, for example for an engine match between Fairy-Max and Fairy-Stockfish. It plays 34 variants, listed below.
-- **More variants in the picker.** 17 variants of Fairy-Max that Fairy-Stockfish does not have built in are added as definitions, in the category **Fairy-Max**. Fairy-Stockfish plays them too.
+- **More variants in the picker.** 17 variants of Fairy-Max that Fairy-Stockfish does not have built in are added as definitions; Fairy-Stockfish plays them too. The category **Fairy-Max** of the picker lists all 34 variants Fairy-Max plays.
 - Limits of Fairy-Max compared to Fairy-Stockfish: one analysis line, no skill level, threads or hash settings, and it always promotes to the same piece itself (in chess: a queen).
 - A link to the Fairy-Max source code on the **Resources** page.
 - The GitHub buttons point to this repository.
@@ -17,7 +17,7 @@ This fork is deployed at [fairymax-playground.silitho.workers.dev](https://fairy
 The names are those of the variant picker.
 
 - **Built into Fairy-Stockfish:** chess, nocastle, shatranj, asean, makruk, cambodian, ai-wok, courier, knightmate, berolina, kingofthehill, losalamos, capablanca, gothic, janus, seirawan, spartan.
-- **Added by this fork:** Great Shatranj, Charge of the Light Brigade, Roman Chess, Capablanca Chess 10x10, Mexican Chess, and Chess with Different Armies in all 12 pairings of FIDE, Clobberers, Nutters and Rookies.
+- **Added by this fork** (listed under Fairy-Max only): Great Shatranj, Charge of the Light Brigade, Roman Chess, Capablanca Chess 10x10, Mexican Chess, and Chess with Different Armies in all 12 pairings of FIDE, Clobberers, Nutters and Rookies.
 
 Not supported:
 
